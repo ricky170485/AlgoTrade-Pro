@@ -1,18 +1,48 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
+from loguru import logger
+
+from app.core.config import get_settings
+from app.core.logger import configure_logging
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    configure_logging()
+
+    settings = get_settings()
+
+    logger.info(f"Starting {settings.app_name}")
+    logger.info(f"Environment : {settings.app_env}")
+    logger.info(f"Version     : {settings.app_version}")
+
+    yield
+
+    logger.info("Application stopped")
+
+
+settings = get_settings()
 
 app = FastAPI(
-    title="AlgoTrade Pro",
-    version="1.0.0",
-    description="TradingView → Zerodha Algo Trading Platform"
+    title=settings.app_name,
+    version=settings.app_version,
+    lifespan=lifespan,
 )
 
+
 @app.get("/")
-def root():
-    return {"message": "AlgoTrade Pro is running"}
+async def root():
+    return {
+        "application": settings.app_name,
+        "version": settings.app_version,
+        "environment": settings.app_env,
+    }
+
 
 @app.get("/health")
-def health():
+async def health():
     return {
-        "status": "healthy",
-        "service": "AlgoTrade Pro"
+        "status": "UP",
+        "environment": settings.app_env,
     }
