@@ -5,7 +5,7 @@ from loguru import logger
 
 from app.core.config import get_settings
 from app.core.logger import configure_logging
-
+from app.api.webhook import router as webhook_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -30,6 +30,8 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+app.include_router(webhook_router)
+
 
 @app.get("/")
 async def root():
@@ -46,3 +48,4 @@ async def health():
         "status": "UP",
         "environment": settings.app_env,
     }
+    
